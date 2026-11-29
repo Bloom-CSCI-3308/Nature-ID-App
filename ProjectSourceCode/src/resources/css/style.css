@@ -32,7 +32,7 @@
 
   
   --text: #d6c6b7;
-  --muted: #a3b8a0;
+  --muted: #b8cfb5;
 
   --border: #3a5a45;
   --green: #6fb583;
@@ -640,7 +640,8 @@ button:focus-visible {
 [data-theme="dark"] .phone-shell { color: var(--text); }
 [data-theme="dark"] .login-form { background: var(--surface); }
 [data-theme="dark"] .plant-card:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4); }
-[data-theme="dark"] .text-muted { color: var(--muted) !important; }
+[data-theme="dark"] .text-muted,
+[data-theme="bloom"] .text-muted { color: var(--muted) !important; }
 
 /* ---------- Plant detail page (redesigned) ---------- */
 .plant-detail-page .top-bar { justify-content: space-between; }

@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS plants (
   family VARCHAR(100),
   common_type VARCHAR(100),
   iucn_status VARCHAR(50),
-  iucn_rarity VARCHAR(20)
+  iucn_rarity VARCHAR(20),
+  rarity_tier VARCHAR(20)
 );
 
 CREATE TABLE IF NOT EXISTS users_to_plants (
@@ -30,7 +31,7 @@ CREATE TABLE IF NOT EXISTS users_to_plants (
   plant_id INT NOT NULL REFERENCES plants(plant_id) ON DELETE CASCADE,
   location VARCHAR(100),
   found_at TIMESTAMP DEFAULT NOW(),
-  image_path VARCHAR(300),
+  image_path VARCHAR(300)
   organ VARCHAR(20)
 );
 CREATE TABLE IF NOT EXISTS badges (
@@ -53,3 +54,4 @@ ALTER TABLE plants ADD COLUMN IF NOT EXISTS family VARCHAR(100);
 ALTER TABLE plants ADD COLUMN IF NOT EXISTS common_type VARCHAR(100);
 ALTER TABLE plants ADD COLUMN IF NOT EXISTS iucn_status VARCHAR(50);
 ALTER TABLE plants ADD COLUMN IF NOT EXISTS iucn_rarity VARCHAR(20);
+ALTER TABLE plants ADD COLUMN IF NOT EXISTS rarity_tier VARCHAR(20);

@@ -18,6 +18,19 @@
 // or test with a plant you haven't saved yet.
 
 const axios = require('axios');
+const crypto = require('crypto');
+
+// Fixed rarity tier for a species, same formula as the seed / migration.
+// IUCN-known plants keep their IUCN tier; this is only for plants with
+// no IUCN data, so the first finder can get common, rare, or legendary.
+// md5 bucket: <70 common, <90 rare, else legendary (70/20/10).
+function fixedRarityTier(scientificName) {
+  const bucket =
+    parseInt(crypto.createHash('md5').update(scientificName).digest('hex').slice(0, 8), 16) % 100;
+  if (bucket < 70) return 'common';
+  if (bucket < 90) return 'rare';
+  return 'legendary';
+}
 
 function firstSentences(text, count = 2) {
   const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g);
@@ -94,11 +107,11 @@ async function getOrCreatePlant(db, scientificName, commonName) {
   // New plant: get a description, then save it.
   const description = await getPlantDescription(scientificName, commonName);
   const inserted = await db.oneOrNone(
-    `INSERT INTO plants (common_name, scientific_name, plant_description)
-     VALUES ($1, $2, $3)
+    `INSERT INTO plants (common_name, scientific_name, plant_description, rarity_tier)
+     VALUES ($1, $2, $3, $4)
      ON CONFLICT (scientific_name) DO NOTHING
      RETURNING plant_id`,
-    [commonName || scientificName, scientificName, description]
+    [commonName || scientificName, scientificName, description, fixedRarityTier(scientificName)]
   );
 
   // If two users saved the same new plant at the same time, the insert
@@ -113,4 +126,4 @@ async function getOrCreatePlant(db, scientificName, commonName) {
   return plant.plant_id;
 }
 
-module.exports = { getPlantDescription, getOrCreatePlant };
+module.exports = { getPlantDescription, getOrCreatePlant, fixedRarityTier };
