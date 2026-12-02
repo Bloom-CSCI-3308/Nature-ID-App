@@ -513,7 +513,7 @@ app.get('/logout', (req, res) => {
 //   IUCN 'common'     -> 'common'
 //   unknown / no IUCN data -> 'rare' if only 1 user found it, else 'common'
 function rarityIcon(organ, rarity) {
-  const o = ['leaf', 'flower', 'fruit', 'bark'].includes(organ) ? organ : 'leaf';
+  const o = organ === 'habit' ? 'bark' : (['leaf', 'flower', 'fruit', 'bark'].includes(organ) ? organ : 'leaf');
   const r = ['common', 'rare', 'legendary'].includes(rarity) ? rarity : 'common';
   return `/assets/organ-${o}-${r}.png`;
 }
@@ -676,7 +676,7 @@ app.post('/collection', async (req, res) => {
   const commonName = (req.body.common_name || '').trim();
   const imagePath = req.body.image_path || null;
   const location = (req.body.location || '').trim() || null;
-  const organ = ['leaf', 'flower', 'fruit', 'bark'].includes(req.body.organ) ? req.body.organ : null;
+  const organ = req.body.organ === 'habit' ? 'bark' : (['leaf', 'flower', 'fruit', 'bark'].includes(req.body.organ) ? req.body.organ : null);
 
   if (!scientificName) {
     return res.status(400).render('pages/home', {
