@@ -465,6 +465,11 @@ app.post('/identify', (req, res) => {
       res.render('pages/identify', {
         user: req.session.user,
         ...result,
+        // Use the organ the user picked (bark, leaf, etc.) when it is not
+        // 'auto'; otherwise fall back to what Pl@ntNet predicted. Without
+        // this, a manually picked bark photo saved with organ = null,
+        // because Pl@ntNet does not return a predicted organ for it.
+        organ: req.body.organ && req.body.organ !== 'auto' ? req.body.organ : result.predictedOrgan,
         description,
         imagePath: `/resources/uploads/${req.file.filename}`,
         location: (req.body.location || '').trim(),
@@ -500,16 +505,13 @@ app.get('/logout', (req, res) => {
 
 
 // ---- Bloomdex rarity ----
-// Driven by the species itself, from plants.rarity_tier, which is
-// FIXED per species before anyone finds it. NOT by how many users
-// found it. The old fallback made every unknown plant 'rare' when
-// only 1 user had found it, so with 4 users almost everything stayed
-// rare, and legendary was impossible for unknown plants.
-//   rarity_tier is set in the seed / migration:
-//   IUCN 'super rare' -> 'legendary', 'rare' -> 'rare', 'common' -> 'common'
-//   unknown IUCN -> md5(scientific_name) bucket: <70 common, <90 rare,
-//   else legendary (70/20/10). Same tier for every finder, and the
-//   first finder can get a common, a rare, or a legendary.
+// Driven by the species itself (IUCN rarity from the catalogue),
+// NOT by how many users found it — with only a few users, the
+// frequency version made every plant legendary.
+//   IUCN 'super rare' -> 'legendary'
+//   IUCN 'rare'       -> 'rare'
+//   IUCN 'common'     -> 'common'
+//   unknown / no IUCN data -> 'rare' if only 1 user found it, else 'common'
 function rarityIcon(organ, rarity) {
   const o = ['leaf', 'flower', 'fruit', 'bark'].includes(organ) ? organ : 'leaf';
   const r = ['common', 'rare', 'legendary'].includes(rarity) ? rarity : 'common';
@@ -530,7 +532,13 @@ app.get('/collection', async (req, res) => {
        MAX(up.image_path) AS image,
        MAX(up.organ) AS organ,
        (SELECT COUNT(DISTINCT user_id) FROM users_to_plants WHERE plant_id = p.plant_id)::int AS "finderCount",
-       COALESCE(p.rarity_tier, 'common') AS rarity,
+       CASE
+         WHEN p.iucn_rarity = 'super rare' THEN 'legendary'
+         WHEN p.iucn_rarity = 'rare' THEN 'rare'
+         WHEN p.iucn_rarity = 'common' THEN 'common'
+         WHEN (SELECT COUNT(DISTINCT user_id) FROM users_to_plants WHERE plant_id = p.plant_id) = 1 THEN 'rare'
+         ELSE 'common'
+       END AS rarity,
        MAX(up.found_at) AS "lastFound"
        FROM users_to_plants up
        JOIN plants p ON p.plant_id = up.plant_id
@@ -586,7 +594,13 @@ app.get('/plants/:id', async (req, res) => {
               up.image_path AS image,
               up.organ AS organ,
               (SELECT COUNT(DISTINCT user_id) FROM users_to_plants WHERE plant_id = p.plant_id)::int AS "finderCount",
-              COALESCE(p.rarity_tier, 'common') AS rarity,
+              CASE
+                WHEN p.iucn_rarity = 'super rare' THEN 'legendary'
+                WHEN p.iucn_rarity = 'rare' THEN 'rare'
+                WHEN p.iucn_rarity = 'common' THEN 'common'
+                WHEN (SELECT COUNT(DISTINCT user_id) FROM users_to_plants WHERE plant_id = p.plant_id) = 1 THEN 'rare'
+                ELSE 'common'
+              END AS rarity,
               up.location,
               TO_CHAR(up.found_at, 'Mon DD, YYYY') AS "dateFound"
        FROM users_to_plants up
