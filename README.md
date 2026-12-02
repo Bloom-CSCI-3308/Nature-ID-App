@@ -40,9 +40,9 @@ Awards unlock automatically as your total plant count grows. Clicking an earned 
 | Star | First Find | 1 |
 | Medal | Trail Scout | 5 |
 | Trophy | Field Botanist | 20 |
-| Book | Plant Detective | 250 |
-| Crown | Master Naturalist | 1000 |
-| Lily | Legendary Botanist | 10000 |
+| Book | Plant Detective | 50 |
+| Crown | Master Naturalist | 100 |
+| Lily | Legendary Botanist | 500 |
 
 Badge images live in `Assets/badges/`, with a color version and a grey locked version for each badge.
 
