@@ -469,7 +469,7 @@ app.post('/identify', (req, res) => {
         // 'auto'; otherwise fall back to what Pl@ntNet predicted. Without
         // this, a manually picked bark photo saved with organ = null,
         // because Pl@ntNet does not return a predicted organ for it.
-        organ: req.body.organ && req.body.organ !== 'auto' ? req.body.organ : result.predictedOrgan,
+        organ: req.body.organ && req.body.organ !== 'auto' ? req.body.organ : (result.predictedOrgan === 'habit' ? 'bark' : result.predictedOrgan),
         description,
         imagePath: `/resources/uploads/${req.file.filename}`,
         location: (req.body.location || '').trim(),
