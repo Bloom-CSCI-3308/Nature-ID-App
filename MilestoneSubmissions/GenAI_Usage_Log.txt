@@ -1,0 +1,177 @@
+AI Usage Log - CSCI 3308 Bloom / Nature-ID-App
+Project: Bloom, a plant collection app
+Team: Nicholas Gowin, Tariq Ahmad, Simon Logan, Justin Pleva, Akshay Pulaganti
+Period: 2026-10-31 to 2026-12-02
+
+This log records AI assistance actually used for this project. Entries
+are dated by the day the work was done. Installation and use in the live
+repo were done by Nicholas, unless stated otherwise.
+
+================================================================
+TOOL 1: MUSE, THE USER'S PERSONAL AI AGENT
+================================================================
+
+NICHOLAS GOWIN (NicholasGowin1)
+-------------------------------
+2026-10-31  Rebuilt the Bloom frontend prototype, corrected to fill
+            the existing empty pages (home.hbs, footer.hbs) and add
+            search, plant-detail, profile, and settings pages.
+            Review-only, not committed.
+2026-10-31  Built the PlantNet parsed identify slice
+            (plant_name_index.js and identify.hbs), adding
+            parsePlantNetResponse() so POST /api/identify returns a
+            flat parsed result instead of raw nested JSON.
+            Syntax-checked and parse-tested against a blue-grass
+            response: Blue fescue, Festuca glauca, 93.9%, predicted
+            organ leaf.
+2026-11-09  Camera page design and bottom navigation routing: fixed
+            footer routes that pointed at nonexistent /search,
+            /camera, and /profile, corrected to /collection and
+            /rewards.
+2026-11-09  Rewards badge mapping using the badge images already in
+            Assets/ (Achievement_1.png through Achievement_9.png),
+            mapped by badge name.
+2026-11-12  Confirmed the PlantNet organ types used by the app: leaf,
+            flower, fruit, bark, plus auto, which is not an organ
+            and falls back to PlantNet's predictedOrgan.
+2026-11-18  Award system rework: 6 tiers, Star First Find (1), Medal
+            Trail Scout (5), Trophy Field Botanist (20), Book Master
+            Naturalist (250), Crown Legendary Botanist (1000), Lily
+            Divine Phytologist (10000).
+2026-11-20  Verified the live app at
+            https://nature-id-app.onrender.com/login was live.
+2026-11-20  Bloom Bear AI chat: POST /api/plant-chat, using Gemini,
+            model gemini-3.5-flash-lite, the model proven to work for
+            this app.
+2026-11-29  Debugging, rarity: diagnosed why almost every plant
+            showed Rare. Rarity was being derived from finder count,
+            and with 4 active users most plants had exactly 1 finder.
+            Fix agreed: rarity is a fixed property of the plant,
+            plants.rarity_tier. IUCN-known plants keep their IUCN
+            tier; unknown plants get a deterministic md5 bucket of
+            the scientific name, 70/20/10 common/rare/legendary.
+            Pack built at bloom-settings/rarity-fixed/.
+2026-11-29  Debugging, plural helper regression: the first rarity
+            pack dropped the plural helper, Bloom Bear chat, points
+            take-back, and rewards badge mapping. Rebuilt the rarity
+            index.js on top of index-fixed.js with only the two
+            rarity changes.
+2026-11-29  Organ icons: normalized the 12 tiered organ icons to
+            1024x1024, cropped to alpha bounding box, checked on
+            black for transparency.
+2026-11-29  style.css: changed Bloom --muted from #a3b8a0 to #b8cfb5
+            and extended the .text-muted override.
+2026-11-29  Debugging, live Bloomdex down: diagnosed the live
+            collection page error ("Could not load your
+            collection") as the live Render database predating the
+            rarity_tier column. Drafted a message to Justin Pleva,
+            the Render owner, with the SQL to add the missing
+            columns.
+2026-11-30  Built a startup migration fallback for the live Bloomdex
+            (bloom-startup-migration/startup-migration-snippet.js),
+            adding the missing columns with IF NOT EXISTS at app
+            startup. Syntax-checked, not run against the live
+            database. Presented as a fallback, not a replacement
+            for Justin running the SQL directly.
+2026-12-01  Verified teammates and group in Canvas: group 013-6,
+            Tariq Ahmad, Simon Logan, Justin Pleva, Akshay
+            Pulaganti.
+2026-12-01  Found the full Project Report specification in the course
+            Project Guide: ProjectReport_013-6.pdf, 8-10 pages, due
+            Dec 4, 2026, 11:59pm.
+2026-12-02  Debugging, bark organ not saving: diagnosed that the
+            save form was saving PlantNet's predictedOrgan, not the
+            organ Nicholas picked, and that PlantNet sends no
+            predicted organ for bark. Built organ-fix/index.js with
+            the fix, then patched it three times the same day:
+            map PlantNet habit to bark on identify, map habit to
+            bark on save in POST /collection, and map habit to the
+            bark icon in rarityIcon. Manual test by Nicholas
+            confirmed setting organ to bark on the Dawn Redwood row
+            made the detail page show the bark icon.
+2026-12-02  Debugging, top award: checked the award files and found
+            Legendary Botanist is tier 5 at 1000, not the top. The
+            top is Divine Phytologist at 10000. Wrote
+            awards-fix.sql, an INSERT of badge 6 guarded by WHERE
+            NOT EXISTS, because the original awards.sql only
+            UPDATEs badges 1-6.
+2026-12-02  Compiled the 89 Legendary plants list from the catalogue
+            seed, split into 14 IUCN super rare and 75 md5-bucket
+            plants.
+2026-12-02  Compiled the CU campus plants list from CU Museum Tree
+            Walk and CU sources, and cross-checked 24 campus
+            species against the catalogue seed.
+2026-12-02 Compiled multiple AI usage documents and formatted in consistent way.
+
+================================================================
+TOOL 2: CLAUDE
+================================================================
+
+SIMON LOGAN (SimonLogan323)
+---------------------------
+2026-10-29  adf2d2a  Create initial database tables for users and plants.
+                     Claude helped with creating the tables for users,
+                     plants, user-plant relationships, badges, and
+                     user-badge relationships.
+2026-10-29  2146818  Add initial data for badges and plants.
+                     Claude helped with adding the initial badge and
+                     plant data.
+2026-10-31  6926254  Adding plant descriptions from Wikipedia.
+                     Claude helped with adding plant descriptions from
+                     Wikipedia.
+2026-11-02  b1b5331  Add collection and plant detail routes.
+                     Claude helped with the collection and plant detail
+                     routes.
+2026-11-09  23f2eac  Add POST /collection to save plants and award
+                     points and badges.
+                     Claude helped with saving plants and awarding
+                     points and badges.
+2026-11-09  5bdfa87  Update MeetingMinutes with Meeting #3 notes.
+                     Claude helped with updating the Meeting #3 minutes.
+2026-11-16  8c04fa6  Fix points exploit on plant removal and fix
+                     database setup bugs.
+                     Claude helped with fixing the points exploit on
+                     plant removal and the database setup bugs.
+
+TARIQ AHMAD (tariq-ahmad7)
+--------------------------
+2026-11-02  e3a6fdf  Relocated logo to resources file and added img
+                     folder/home.png file.
+                     Claude helped with relocating the logo to the
+                     resources file.
+2026-11-05  ee414bd  Fixed parsing issue in docker-compose.yaml, updated
+                     routes in login.hbs and register.hbs, and updated
+                     main.hbs to load the css/js from the resources
+                     folder.
+                     Claude helped with the docker-compose parsing fix
+                     and the route and resource updates.
+2026-11-12  7220bad  Added settings page.
+                     Claude helped with adding the settings page.
+2026-11-12  a38d438  Make the layout expand for wider screens.
+                     Claude helped with making the layout expand for
+                     wider screens.
+2026-11-19  c750f35  Updated index.js, collection.hbs, and rewards.hbs
+                     in order to fix plural/singular words mixup.
+                     Claude helped with fixing the plural/singular words
+                     mixup.
+2026-11-19  da8af4c  Fixed header on rewards page to say 'rewards'
+                     instead of 'awards'.
+                     Claude helped with fixing the rewards page header.
+2026-12-02  b14b12d  Adjust badge point values in README again.
+                     Claude helped with adjusting the badge point values
+                     in the README.
+
+JUSTIN PLEVA (jupl3767-spec)
+----------------------------
+2026-11-01  4bcb529  Add login route with sessions and logout.
+                     Claude helped with the login route with sessions
+                     and logout.
+2026-11-09  35d0416  Adding release notes.
+                     Claude helped with adding the release notes.
+2026-11-11  d824cc9  Add forgot password with emailed reset links.
+                     Claude helped with adding forgot password with
+                     emailed reset links.
+2026-11-16  723dfec  Fix Settings routes and fill in About and Privacy
+                     pages.
+                     Claude helped with fixing the Settings routes and
+                     filling in the About and Privacy pages.
