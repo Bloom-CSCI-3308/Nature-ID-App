@@ -1,5 +1,28 @@
 # Bloom — Lab 10 tests
 
+## Results
+
+Last run: Dec 3, 2026, run twice, both times 27 passing, 0 failing, exit code 0, about 3s each.
+
+Command:
+
+```
+docker compose -p lab10-tests -f docker-compose.test.yaml up --abort-on-container-exit --exit-code-from tests
+```
+
+Breakdown:
+
+- Welcome route: 1 passing
+- POST /register: 4 passing
+- POST /login: 2 passing
+- Collection and rewards routes: 8 passing
+- Forgot password: 5 passing
+- validateRegistration: 7 passing
+
+Total: 27 passing.
+
+Note: the test database init scripts in `src/init_data` run alphabetically. The rarity scripts were renamed to `zz-add-rarity-tier.sql` and `zz-backfill-rarity-tier.sql` so they run after `create.sql`, and a missing comma after `image_path VARCHAR(300)` in `create.sql` was fixed, both on Dec 3, 2026. After a `down --volumes` reset, rerun the `npm ci` command, then the `up` command.
+
 ## Setup
 
 Work in `ProjectSourceCode/`.
